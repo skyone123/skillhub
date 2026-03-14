@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上传 Skill - Skill Registry</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --background: #fafafa;
+            --foreground: #171717;
+            --card: #ffffff;
+            --card-foreground: #171717;
+            --primary: #f97316;
+            --primary-foreground: #ffffff;
+            --secondary: #f5f5f5;
+            --muted: #f5f5f5;
+            --muted-foreground: #737373;
+            --border: #171717;
+            --ring: #f97316;
+            --radius: 0.75rem;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: var(--background);
+            color: var(--foreground);
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--card);
+            border-right: 2px solid var(--border);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.02em;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted-foreground);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            margin: 2px 0;
+            color: var(--foreground);
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.15s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: var(--secondary);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: var(--primary-foreground);
+            font-weight: 600;
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main Content */
+        .main-wrapper {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            height: 64px;
+            background: var(--card);
+            border-bottom: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--foreground);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Page Content */
+        .page-content {
+            padding: 32px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 32px;
+        }
+
+        .page-header h1 {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--foreground);
+            margin-bottom: 8px;
+            letter-spacing: -0.02em;
+        }
+
+        .page-header p {
+            color: var(--muted-foreground);
+            font-size: 15px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 24px 24px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-foreground);
+            font-size: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .card-description {
+            color: var(--muted-foreground);
+            font-size: 14px;
+            margin-top: 2px;
+        }
+
+        .card-content {
+            padding: 24px;
+        }
+
+        /* Mode Selector */
+        .mode-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+            padding: 4px;
+            background: var(--muted);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            width: fit-content;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid transparent;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+        }
+
+        .mode-btn:hover {
+            color: var(--foreground);
+        }
+
+        .mode-btn.active {
+            background: var(--card);
+            border-color: var(--border);
+            color: var(--foreground);
+            box-shadow: 2px 2px 0 var(--border);
+        }
+
+        /* Upload Section */
+        .upload-section {
+            display: none;
+        }
+
+        .upload-section.active {
+            display: block;
+        }
+
+        /* Dropzone */
+        .dropzone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius);
+            padding: 48px 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 16px;
+            cursor: pointer;
+            background: var(--muted);
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .dropzone:hover {
+            border-color: var(--primary);
+            background: rgba(249, 115, 22, 0.05);
+        }
+
+        .dropzone.dragover {
+            border-color: var(--primary);
+            background: rgba(249, 115, 22, 0.1);
+            border-style: solid;
+        }
+
+        .dropzone-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--primary);
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: var(--primary-foreground);
+        }
+
+        .dropzone-text h3 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .dropzone-text p {
+            font-size: 13px;
+            color: var(--muted-foreground);
+        }
+
+        .dropzone-input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 16px;
+            display: none;
+        }
+
+        .file-list.show {
+            display: block;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            background: var(--muted);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: var(--muted-foreground);
+        }
+
+        /* Source Type Select in File Item */
+        .file-source-type {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-right: 8px;
+        }
+
+        .file-source-type label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted-foreground);
+            white-space: nowrap;
+        }
+
+        .file-source-type select {
+            padding: 6px 10px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--foreground);
+            background: var(--card);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.15s ease;
+            min-width: 100px;
+        }
+
+        .file-source-type select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+
+        .file-remove {
+            padding: 6px 12px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .file-remove:hover {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        /* Submit Button */
+        .submit-btn {
+            width: 100%;
+            padding: 14px 24px;
+            margin-top: 24px;
+            background: var(--foreground);
+            color: var(--background);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: var(--background);
+            color: var(--foreground);
+            box-shadow: 4px 4px 0 var(--border);
+            transform: translate(-2px, -2px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: #eff6ff;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 20px;
+            margin-bottom: 24px;
+        }
+
+        .info-box-title {
+            font-weight: 700;
+            color: #1d4ed8;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box ul {
+            margin-left: 24px;
+            font-size: 13px;
+            color: #1e40af;
+            line-height: 1.8;
+        }
+
+        .info-box code {
+            background: rgba(255,255,255,0.8);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Monaco', 'Consolas', monospace;
+            font-size: 12px;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px 20px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert-icon {
+            font-size: 20px;
+        }
+
+        /* Requirements Grid */
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .requirement-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px;
+            background: var(--muted);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .requirement-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .requirement-text h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .requirement-text p {
+            font-size: 13px;
+            color: var(--muted-foreground);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .page-content {
+                padding: 20px;
+            }
+
+            .file-source-type label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">Skill应用商店</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">
+                <div class="nav-section-title">导航</div>
+                <a href="/" class="nav-item">
+                    <span class="nav-icon">🏠</span>
+                    <span>首页</span>
+                </a>
+                <a href="/install-guide" class="nav-item">
+                    <span class="nav-icon">📋</span>
+                    <span>安装指南</span>
+                </a>
+                <a href="/skill-specification" class="nav-item">
+                    <span class="nav-icon">📖</span>
+                    <span>技术规范</span>
+                </a>
+                <a href="/stats" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span>下载统计</span>
+                </a>
+            </div>
+
+            <div class="nav-section">
+                <div class="nav-section-title">管理</div>
+                <a href="/admin/upload" class="nav-item active">
+                    <span class="nav-icon">⬆️</span>
+                    <span>上传 Skill</span>
+                </a>
+            </div>
+        </nav>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">上传 Skill</div>
+            <div class="header-actions">
+                <a href="/" style="text-decoration: none; color: var(--foreground); font-weight: 500; font-size: 14px;">← 返回首页</a>
+            </div>
+        </header>
+
+        <!-- Page Content -->
+        <main class="page-content">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1>上传 Skills</h1>
+                <p>上传新的 Claude Code Skill 到应用商店</p>
+            </div>
+
+            <!-- Alerts -->
+            {% if success %}
+            <div class="alert alert-success">
+                <span class="alert-icon">✓</span>
+                <span>{{ success }}</span>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="alert alert-error">
+                <span class="alert-icon">✗</span>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <!-- Info Box -->
+            <div class="info-box">
+                <div class="info-box-title">
+                    <span>ℹ️</span>
+                    <span>上传要求 (已更新)</span>
+                </div>
+                <ul>
+                    <li>ZIP 内必须包含 <code>SKILL.md</code>，且包含 YAML 前置内容（<code>name</code>, <code>description</code>）</li>
+                    <li><code>name</code>: 技能名称（如: <code>pdf-processing</code>）</li>
+                    <li><code>description</code>: 1-1024字符，描述技能功能和何时使用</li>
+                    <li><code>metadata.version</code>: 版本号（可选，默认 <code>1.0.0</code>）</li>
+                    <li><code>metadata.author</code>: 作者ID（可选，默认使用上传用户ID）</li>
+                </ul>
+            </div>
+
+            <!-- Upload Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon">📦</div>
+                    <div>
+                        <div class="card-title">选择上传方式</div>
+                        <div class="card-description">支持单个 Skill 或批量上传多个 Skills</div>
+                    </div>
+                </div>
+
+                <div class="card-content">
+                    <!-- Mode Selector -->
+                    <div class="mode-selector">
+                        <button type="button" class="mode-btn active" onclick="switchMode('single')">
+                            单个上传
+                        </button>
+                        <button type="button" class="mode-btn" onclick="switchMode('batch')">
+                            批量上传
+                        </button>
+                    </div>
+
+                    <!-- Single Upload -->
+                    <div id="single-section" class="upload-section active">
+                        <form method="post" action="/api/upload" enctype="multipart/form-data" id="single-form">
+                            <div class="dropzone" id="single-dropzone">
+                                <div class="dropzone-icon">📁</div>
+                                <div class="dropzone-text">
+                                    <h3>点击或拖拽文件到这里</h3>
+                                    <p>支持 .zip 格式的 Skill 文件</p>
+                                </div>
+                                <input type="file" name="file" accept=".zip" class="dropzone-input" id="single-file" required>
+                            </div>
+
+                            <div class="file-list" id="single-file-list">
+                                <!-- File will be shown here -->
+                            </div>
+
+                            <button type="submit" class="submit-btn" id="single-submit" disabled>
+                                <span>⬆️</span>
+                                <span>上传 Skill</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Batch Upload -->
+                    <div id="batch-section" class="upload-section">
+                        <form method="post" action="/admin/upload-batch" enctype="multipart/form-data" id="batch-form">
+                            <div class="dropzone" id="batch-dropzone">
+                                <div class="dropzone-icon">📁</div>
+                                <div class="dropzone-text">
+                                    <h3>点击或拖拽多个文件到这里</h3>
+                                    <p>支持批量上传多个 .zip 文件</p>
+                                </div>
+                                <input type="file" name="files" accept=".zip" multiple class="dropzone-input" id="batch-files" required>
+                            </div>
+
+                            <div class="file-list" id="batch-file-list">
+                                <!-- Files will be shown here -->
+                            </div>
+
+                            <button type="submit" class="submit-btn" id="batch-submit" disabled>
+                                <span>⬆️</span>
+                                <span>批量上传 (<span id="file-count">0</span> 个文件)</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Requirements Card -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: #3b82f6;">📋</div>
+                    <div>
+                        <div class="card-title">文件要求</div>
+                        <div class="card-description">确保你的 Skill 包符合以下要求</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div class="requirements-grid">
+                        <div class="requirement-item">
+                            <div class="requirement-icon">📄</div>
+                            <div class="requirement-text">
+                                <h4>SKILL.md</h4>
+                                <p>必须包含 name、description 字段</p>
+                            </div>
+                        </div>
+                        <div class="requirement-item">
+                            <div class="requirement-icon">📦</div>
+                            <div class="requirement-text">
+                                <h4>ZIP 格式</h4>
+                                <p>仅支持 .zip 压缩格式</p>
+                            </div>
+                        </div>
+                        <div class="requirement-item">
+                            <div class="requirement-icon">🏷️</div>
+                            <div class="requirement-text">
+                                <h4>版本与作者</h4>
+                                <p>metadata.version 和 metadata.author 为可选字段，未填写时使用默认值</p>
+                            </div>
+                        </div>
+                        <div class="requirement-item">
+                            <div class="requirement-icon">🔒</div>
+                            <div class="requirement-text">
+                                <h4>文件安全</h4>
+                                <p>不包含恶意代码或敏感信息</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Upload History Section -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon" style="background: #8b5cf6;">📋</div>
+                    <div>
+                        <div class="card-title">我的上传记录</div>
+                        <div class="card-description">查看最近上传的技能记录</div>
+                    </div>
+                </div>
+                <div class="card-content">
+                    <div id="historyContent">
+                        <div class="empty-state" style="text-align: center; padding: 40px; color: #737373;">
+                            <div>加载中...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Mode switching
+        function switchMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.querySelectorAll('.upload-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(mode + '-section').classList.add('active');
+        }
+
+        // File size formatter
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Source type options HTML
+        function getSourceTypeSelect(name = 'source_type') {
+            return `
+                <div class="file-source-type">
+                    <label>类型:</label>
+                    <select name="${name}" class="source-type-select">
+                        <option value="opensource">开源</option>
+                        <option value="icsl">ICSL自研</option>
+                        <option value="huawei">华为自研</option>
+                    </select>
+                </div>
+            `;
+        }
+
+        // Single file handling
+        const singleFile = document.getElementById('single-file');
+        const singleFileList = document.getElementById('single-file-list');
+        const singleSubmit = document.getElementById('single-submit');
+
+        singleFile.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                const file = this.files[0];
+                singleFileList.innerHTML = `
+                    <div class="file-item">
+                        <div class="file-icon">📦</div>
+                        <div class="file-info">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                        ${getSourceTypeSelect('source_type')}
+                        <button type="button" class="file-remove" onclick="clearSingleFile()">移除</button>
+                    </div>
+                `;
+                singleFileList.classList.add('show');
+                singleSubmit.disabled = false;
+            }
+        });
+
+        function clearSingleFile() {
+            singleFile.value = '';
+            singleFileList.innerHTML = '';
+            singleFileList.classList.remove('show');
+            singleSubmit.disabled = true;
+        }
+
+        // Batch files handling
+        const batchFiles = document.getElementById('batch-files');
+        const batchFileList = document.getElementById('batch-file-list');
+        const batchSubmit = document.getElementById('batch-submit');
+        const fileCount = document.getElementById('file-count');
+        let selectedFiles = [];
+
+        batchFiles.addEventListener('change', function() {
+            selectedFiles = Array.from(this.files);
+            updateBatchFileList();
+        });
+
+        function updateBatchFileList() {
+            fileCount.textContent = selectedFiles.length;
+
+            if (selectedFiles.length === 0) {
+                batchFileList.innerHTML = '';
+                batchFileList.classList.remove('show');
+                batchSubmit.disabled = true;
+                return;
+            }
+
+            batchFileList.innerHTML = selectedFiles.map((file, index) => `
+                <div class="file-item">
+                    <div class="file-icon">📦</div>
+                    <div class="file-info">
+                        <div class="file-name">${file.name}</div>
+                        <div class="file-size">${formatFileSize(file.size)}</div>
+                    </div>
+                    ${getSourceTypeSelect(`source_type_${index}`)}
+                    <button type="button" class="file-remove" onclick="removeBatchFile(${index})">移除</button>
+                </div>
+            `).join('');
+
+            batchFileList.classList.add('show');
+            batchSubmit.disabled = false;
+        }
+
+        function removeBatchFile(index) {
+            selectedFiles.splice(index, 1);
+
+            // Create new FileList
+            const dt = new DataTransfer();
+            selectedFiles.forEach(file => dt.items.add(file));
+            batchFiles.files = dt.files;
+
+            updateBatchFileList();
+        }
+
+        // Drag and drop handling
+        ['single-dropzone', 'batch-dropzone'].forEach(id => {
+            const dropzone = document.getElementById(id);
+
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('dragover');
+            });
+
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('dragover');
+            });
+
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+            });
+        });
+
+        // Form validation and AJAX submission
+        document.getElementById('single-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            if (!singleFile.files.length) {
+                showAlert('请选择一个 ZIP 文件', 'error');
+                return;
+            }
+
+            const formData = new FormData(this);
+            const submitBtn = document.getElementById('single-submit');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳</span><span>上传中...</span>';
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    let msg = result.message || `成功上传 ${result.skill_name}@${result.version}，等待管理员审核`;
+                    if (result.warnings && result.warnings.length > 0) {
+                        msg += '\n⚠️ 警告: ' + result.warnings.join(', ');
+                    }
+                    showAlert(msg, 'success');
+                    clearSingleFile();
+                    loadUploadHistory();
+                } else if (result.error === 'SKILL_EXISTS') {
+                    // 显示覆盖确认对话框
+                    showOverwriteConfirmModal(result);
+                } else {
+                    showAlert(result.error || '上传失败', 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showAlert('上传失败: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>⬆️</span><span>上传 Skill</span>';
+            }
+        });
+
+        document.getElementById('batch-form').addEventListener('submit', function(e) {
+            if (!batchFiles.files.length) {
+                e.preventDefault();
+                alert('请至少选择一个 ZIP 文件');
+                return;
+            }
+
+            for (let file of batchFiles.files) {
+                if (!file.name.endsWith('.zip')) {
+                    e.preventDefault();
+                    alert('所有文件必须是 .zip 格式: ' + file.name);
+                    return;
+                }
+            }
+        });
+
+        // Load upload history
+        async function loadUploadHistory() {
+            try {
+                const response = await fetch('/api/user/uploads');
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error('Failed to load uploads');
+                }
+
+                const uploads = result.data || [];
+
+                if (uploads.length === 0) {
+                    document.getElementById('historyContent').innerHTML = `
+                        <div class="empty-state" style="text-align: center; padding: 40px; color: #737373;">
+                            <div>暂无上传记录</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const table = document.createElement('table');
+                table.style.cssText = 'width: 100%; border-collapse: collapse;';
+                table.innerHTML = `
+                    <thead>
+                        <tr style="background: #f5f5f5; border-bottom: 2px solid #e5e5e5;">
+                            <th style="padding: 12px; text-align: left; font-weight: 600;">Skill 名称</th>
+                            <th style="padding: 12px; text-align: left; font-weight: 600;">版本</th>
+                            <th style="padding: 12px; text-align: left; font-weight: 600;">上传时间</th>
+                            <th style="padding: 12px; text-align: left; font-weight: 600;">状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${uploads.map(upload => `
+                            <tr style="border-bottom: 1px solid #e5e5e5;">
+                                <td style="padding: 12px;">
+                                    <div style="font-weight: 500;">${upload.skill_name}</div>
+                                </td>
+                                <td style="padding: 12px;">
+                                    <span style="background: #f5f5f5; padding: 4px 8px; border-radius: 4px; font-size: 12px;">${upload.version}</span>
+                                </td>
+                                <td style="padding: 12px; color: #737373;">
+                                    ${formatUploadDate(upload.uploaded_at)}
+                                </td>
+                                <td style="padding: 12px;">
+                                    <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; background: ${getStatusColor(upload.status)}; color: white;">
+                                        ${getStatusText(upload.status)}
+                                    </span>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                `;
+
+                document.getElementById('historyContent').innerHTML = '';
+                document.getElementById('historyContent').appendChild(table);
+
+            } catch (error) {
+                console.error('Failed to load uploads:', error);
+                document.getElementById('historyContent').innerHTML = `
+                    <div class="empty-state" style="text-align: center; padding: 40px; color: #ef4444;">
+                        <div>加载失败</div>
+                    </div>
+                `;
+            }
+        }
+
+        function formatUploadDate(dateStr) {
+            const date = new Date(dateStr);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}`;
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'pending': '待审核',
+                'approved': '已通过',
+                'rejected': '已拒绝'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getStatusColor(status) {
+            const colorMap = {
+                'pending': '#f59e0b',
+                'approved': '#10b981',
+                'rejected': '#ef4444'
+            };
+            return colorMap[status] || '#737373';
+        }
+
+        // Alert functions
+        function showAlert(message, type = 'info') {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+
+            // Create new alert
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.innerHTML = `
+                <span class="alert-icon">${type === 'success' ? '✓' : type === 'error' ? '✗' : 'ℹ️'}</span>
+                <span>${message}</span>
+            `;
+
+            // Insert after the header
+            const header = document.querySelector('.header');
+            header.after(alert);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        // Missing fields modal
+        let currentTempFileId = null;
+        let currentSourceType = 'opensource';
+
+        function showMissingFieldsModal(data) {
+            currentTempFileId = data.temp_file_id;
+            currentSourceType = document.querySelector('#single-file-list .source-type-select')?.value || 'opensource';
+
+            const missingFields = data.missing_fields || [];
+            const metadata = data.metadata || {};
+
+            // Check what fields are missing
+            const needsVersion = missingFields.includes('metadata.version');
+            const needsAuthor = missingFields.includes('metadata.author');
+
+            // Build form HTML
+            let formHTML = `
+                <div style="margin-bottom: 20px;">
+                    <p style="color: #737373; margin-bottom: 16px;">
+                        ZIP 文件中缺少以下必填字段，请补充：
+                    </p>
+                    <div style="background: #fef3c7; padding: 12px; border-radius: 8px; border: 1px solid #fbbf24; margin-bottom: 16px;">
+                        <div style="font-weight: 600; color: #92400e; margin-bottom: 8px;">缺失字段：</div>
+                        <div style="color: #78350f;">
+                            ${needsVersion ? '<div>• metadata.version (版本号，如: 1.0.0)</div>' : ''}
+                            ${needsAuthor ? '<div>• metadata.author (作者ID，如: w12345678)</div>' : ''}
+                        </div>
+                    </div>
+                </div>
+                <form id="metadata-form">
+                    ${needsVersion ? `
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #171717;">
+                                版本号 <span style="color: #ef4444;">*</span>
+                            </label>
+                            <input type="text" id="input-version" placeholder="1.0.0" required
+                                style="width: 100%; padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px;">
+                            <div style="font-size: 12px; color: #737373; margin-top: 4px;">格式: 主版本.次版本.修订号 (如: 1.0.0)</div>
+                        </div>
+                    ` : ''}
+                    ${needsAuthor ? `
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-weight: 600; margin-bottom: 6px; color: #171717;">
+                                作者ID <span style="color: #ef4444;">*</span>
+                            </label>
+                            <input type="text" id="input-author" placeholder="w12345678" required
+                                style="width: 100%; padding: 12px; border: 2px solid #e5e5e5; border-radius: 8px; font-size: 14px;">
+                            <div style="font-size: 12px; color: #737373; margin-top: 4px;">格式: 小写字母 + 8位数字 (如: w12345678)</div>
+                        </div>
+                    ` : ''}
+                    ${!needsVersion ? `<input type="hidden" id="input-version" value="${metadata.version || ''}">` : ''}
+                    ${!needsAuthor ? `<input type="hidden" id="input-author" value="${metadata.author || ''}">` : ''}
+                </form>
+            `;
+
+            // Create modal
+            const modalHTML = `
+                <div id="metadata-modal" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 20px;">
+                    <div style="background: white; border: 2px solid #171717; border-radius: 16px; max-width: 480px; width: 100%; max-height: 90vh; overflow-y: auto;">
+                        <div style="padding: 24px;">
+                            <h2 style="font-size: 20px; font-weight: 700; margin-bottom: 16px; color: #171717;">补充信息</h2>
+                            ${formHTML}
+                            <div style="display: flex; gap: 12px; margin-top: 24px;">
+                                <button type="button" onclick="closeMetadataModal()"
+                                    style="flex: 1; padding: 12px; border: 2px solid #e5e5e5; background: white; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                    取消
+                                </button>
+                                <button type="button" onclick="submitMissingFields()"
+                                    style="flex: 1; padding: 12px; background: #f97316; color: white; border: 2px solid #171717; border-radius: 8px; font-weight: 600; cursor: pointer;">
+                                    确认并上传
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Add modal to page
+            const modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHTML;
+            document.body.appendChild(modalContainer);
+        }
+
+        function closeMetadataModal() {
+            const modal = document.getElementById('metadata-modal');
+            if (modal) {
+                modal.parentElement.remove();
+            }
+            currentTempFileId = null;
+        }
+
+        async function submitMissingFields() {
+            const versionInput = document.getElementById('input-version');
+            const authorInput = document.getElementById('input-author');
+            const version = versionInput ? versionInput.value : '';
+            const author = authorInput ? authorInput.value : '';
+
+            // Validation
+            if (!version) {
+                alert('请输入版本号');
+                return;
+            }
+            if (!author) {
+                alert('请输入作者ID');
+                return;
+            }
+
+            // Author format validation
+            if (!/^[a-z]\d{8}$/.test(author)) {
+                alert('作者ID格式错误：必须是小写字母 + 8位数字（如：w12345678）');
+                return;
+            }
+
+            // Disable buttons
+            const buttons = document.querySelectorAll('#metadata-modal button');
+            buttons.forEach(btn => btn.disabled = true);
+
+            try {
+                const formData = new FormData();
+                formData.append('temp_file_id', currentTempFileId);
+                formData.append('version', version);
+                formData.append('author', author);
+                formData.append('source_type', currentSourceType);
+
+                const response = await fetch('/api/upload/complete', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    closeMetadataModal();
+                    showAlert(`成功上传 ${result.skill_name}@${result.version}，等待管理员审核`, 'success');
+                    clearSingleFile();
+                    loadUploadHistory();
+                } else {
+                    alert(result.error || '上传失败');
+                }
+            } catch (error) {
+                console.error('Complete upload error:', error);
+                alert('上传失败: ' + error.message);
+            } finally {
+                buttons.forEach(btn => btn.disabled = false);
+            }
+        }
+
+        // Show overwrite confirm modal
+        function showOverwriteConfirmModal(data) {
+            const modal = document.createElement('div');
+            modal.id = 'overwrite-confirm-modal';
+            modal.innerHTML = `
+                <div class="modal-overlay" style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000;">
+                    <div class="modal-card" style="background: white; border-radius: 12px; padding: 24px; max-width: 400px; width: 90%;">
+                        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 12px;">技能已存在</h3>
+                        <p style="color: #64748b; margin-bottom: 20px;">
+                            ${data.message}<br>
+                            <small style="color: #94a3b8;">当前版本: ${data.existing_version}</small>
+                        </p>
+                        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                            <button type="button" class="modal-btn-secondary" onclick="closeOverwriteModal()">取消</button>
+                            <button type="button" class="modal-btn-primary" onclick="confirmOverwrite('${data.skill_name}')">确认覆盖</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // Close overwrite modal
+        function closeOverwriteModal() {
+            const modal = document.getElementById('overwrite-confirm-modal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Confirm overwrite and re-submit
+        async function confirmOverwrite(skillName) {
+            closeOverwriteModal();
+
+            const form = document.getElementById('single-form');
+            const formData = new FormData(form);
+            formData.append('overwrite', 'true');
+
+            const submitBtn = document.getElementById('single-submit');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span>⏳</span><span>上传中...</span>';
+
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    let msg = result.message || `成功上传 ${result.skill_name}@${result.version}，等待管理员审核`;
+                    if (result.warnings && result.warnings.length > 0) {
+                        msg += '\n⚠️ 警告: ' + result.warnings.join(', ');
+                    }
+                    showAlert(msg, 'success');
+                    clearSingleFile();
+                    loadUploadHistory();
+                } else {
+                    showAlert(result.error || result.message || '上传失败', 'error');
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showAlert('上传失败: ' + error.message, 'error');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>⬆️</span><span>上传 Skill</span>';
+            }
+        }
+
+        // Load history on page load
+        document.addEventListener('DOMContentLoaded', loadUploadHistory);
+    </script>
+</body>
+</html>

@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>安装指南 - Skill Registry</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #fafafa;
+            color: #171717;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 220px;
+            height: 100vh;
+            background: #ffffff;
+            border-right: 1px solid #eaeaea;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eaeaea;
+        }
+
+        .sidebar-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: #64748b;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: #f8f9fa;
+            color: #171717;
+        }
+
+        .nav-item.active {
+            background: #f0f3ff;
+            color: #667eea;
+            border-left-color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .nav-text {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-divider {
+            margin: 16px 20px;
+            border-top: 1px solid #eaeaea;
+        }
+
+        .nav-section-title {
+            padding: 8px 20px;
+            font-size: 12px;
+            color: #a1a1aa;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Main Content Area */
+        .main-wrapper {
+            margin-left: 220px;
+            min-height: 100vh;
+        }
+
+        /* Fixed Header */
+        .fixed-header {
+            position: fixed;
+            top: 0;
+            left: 220px;
+            right: 0;
+            height: 60px;
+            background: #ffffff;
+            border-bottom: 1px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 99;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 500;
+            color: #171717;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-top: 60px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            color: #555;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .step h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+        }
+
+        pre {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        .tip {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .tip strong {
+            color: #0d47a1;
+        }
+
+        .warning {
+            background: #fff3cd;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+        }
+
+        .warning strong {
+            color: #856404;
+        }
+
+        a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        ul, ol {
+            margin-left: 20px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-title">Skill应用商店</div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-item">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-text">首页</span>
+            </a>
+
+            <a href="/install-guide" class="nav-item active">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text">安装指南</span>
+            </a>
+
+            <a href="/skill-specification" class="nav-item">
+                <span class="nav-icon">📖</span>
+                <span class="nav-text">技术规范</span>
+            </a>
+
+            <a href="/stats" class="nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">下载统计</span>
+            </a>
+
+            <div class="nav-divider"></div>
+
+            <div class="nav-section-title">管理</div>
+
+            <a href="/admin/upload" class="nav-item">
+                <span class="nav-icon">⬆️</span>
+                <span class="nav-text">上传 Skill</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper">
+        <!-- Fixed Header -->
+        <div class="fixed-header">
+            <div class="header-title">安装指南</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="container">
+                <div class="step">
+                    <h3>步骤 1：下载技能包</h3>
+                    <p>返回 <a href="/">主页</a>，找到需要的 Skill。</p>
+                    <p>点击版本号（如 <code>v1.0.0</code>）下载 ZIP 文件。</p>
+                </div>
+
+                <div class="step">
+                    <h3>步骤 2：解压 ZIP 文件</h3>
+                    <p>将下载的 ZIP 文件解压到任意目录。</p>
+                </div>
+
+                <div class="step">
+                    <h3>步骤 3：复制到 Claude Skills 目录</h3>
+                    <p>将解压后的技能目录复制到 Claude Code Skills 目录：</p>
+
+                    <p>默认 Skills 目录位置：</p>
+                    <ul>
+                        <li>Windows: <code>%USERPROFILE%\.claude\skills\</code></li>
+                        <li>macOS / Linux: <code>~/.claude/skills/</code></li>
+                    </ul>
+
+                    <p><strong>Windows 示例：</strong></p>
+                    <pre><code>xcopy /E /I "skill-name" "%USERPROFILE%\.claude\skills\skill-name"</code></pre>
+
+                    <p><strong>macOS / Linux 示例：</strong></p>
+                    <pre><code>cp -r skill-name ~/.claude/skills/</code></pre>
+                </div>
+
+                <div class="step">
+                    <h3>步骤 4：重启 Claude Code</h3>
+                    <p>安装完成后，重启 Claude Code 或在侧边栏刷新 Skills，新的 Skill 将会自动加载。</p>
+                </div>
+
+                <h2>设置环境变量（可选）</h2>
+
+                <div class="step">
+                    <p>如果你的 Claude Code Skills 目录不在默认位置，可以设置环境变量：</p>
+
+                    <p><strong>Windows：</strong></p>
+                    <pre><code>setx CLAUDE_SKILLS_PATH "C:\path\to\your\skills"</code></pre>
+
+                    <p><strong>macOS / Linux：</strong></p>
+                    <pre><code># 添加到 ~/.bashrc 或 ~/.zshrc
+export CLAUDE_SKILLS_PATH="/path/to/your/skills"</code></pre>
+                </div>
+
+                <h2>常见问题</h2>
+
+                <div class="step">
+                    <h3>Skill 安装后不生效？</h3>
+                    <ol>
+                        <li>确认目录已正确复制到 Skills 目录</li>
+                        <li>确认目录中包含 <code>package.json</code></li>
+                        <li>重启 Claude Code 或重新加载窗口</li>
+                    </ol>
+                </div>
+
+                <div class="step">
+                    <h3>如何更新 Skill？</h3>
+                    <p>下载新版本的 ZIP 文件，解压后覆盖原目录即可。</p>
+                </div>
+
+                <div class="step">
+                    <h3>如何卸载 Skill？</h3>
+                    <p>直接删除对应的 Skill 目录即可。</p>
+                </div>
+
+                <div class="warning">
+                    <strong>注意：</strong> 技能包是原始用户上传的文件，请确保来源可信。
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

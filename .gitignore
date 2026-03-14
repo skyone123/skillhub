@@ -1,0 +1,45 @@
+# Environment variables
+.env
+.env.docker
+
+# Offline package (too large for git)
+offline/
+docker-images/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.coverage
+
+# OpenSpec work directory
+openspec/
+
+# IDE
+.vscode/
+.idea/
+.claude/
+.omc/
+
+# Plugins (optional, depending on your deployment strategy)
+plugins/
+
+# Git worktrees
+.worktrees/
+
+# Logs
+logs/
+*.log
+*.log.*
+__pycache__/
+
+# Data
+data/
+data/pending/
+
+# Temporary files
+nul
+*.tmp
+*.bak

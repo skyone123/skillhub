@@ -1,0 +1,14 @@
+python-dotenv
+fastapi
+uvicorn
+jinja2
+starlette
+python-multipart
+openpyxl
+pyyaml
+pytest
+requests
+pymysql
+itsdangerous
+markdown
+apscheduler

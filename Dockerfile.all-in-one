@@ -1,0 +1,76 @@
+FROM debian:bookworm-slim
+
+# 安装 supervisor 和其他必要工具
+RUN apt-get update && apt-get install -y \
+    supervisor \
+    wget \
+    curl \
+    git \
+    ca-certificates \
+    gnupg \
+    && rm -rf /var/lib/apt/lists/*
+
+# ==================== 安装 MySQL 8.0 ====================
+RUN wget -q https://repo.mysql.com/mysql-apt-config_0.8.29-1_all.deb \
+    && echo "mysql-8.0 select" | debconf-set-selections \
+    && DPkg::Options::="--force-confdef" \
+    && DPkg::Options::="--force-confold" \
+    apt-get install -y mysql-server \
+    && rm mysql-apt-config_0.8.29-1_all.deb
+
+# ==================== 安装 Python 3.11 ====================
+RUN wget -q https://www.python.org/ftp/python/3.11.9/Python-3.11.9.tgz \
+    && tar xzf Python-3.11.9.tgz \
+    && cd Python-3.11.9 \
+    && ./configure --enable-optimizations --prefix=/usr/local \
+    && make -j$(nproc) \
+    && make altinstall \
+    && cd .. \
+    && rm -rf Python-3.11.9*
+
+# ==================== 安装 Node.js (用于 Gitea) ====================
+RUN wget -q https://nodejs.org/dist/v20.11.0/node-v20.11.0-linux-x64.tar.xz \
+    && tar xf node-v20.11.0-linux-x64.tar.xz \
+    && cp -r node-v20.11.0-linux-x64/* /usr/local/ \
+    && rm -rf node-v20.11.0-linux-x64*
+
+# ==================== 安装 Gitea ====================
+RUN wget -q https://github.com/go-gitea/gitea/releases/download/v1.21.5/gitea-1.21.5-linux-amd64 \
+    && chmod +x gitea-1.21.5-linux-amd64 \
+    && mv gitea-1.21.5-linux-amd64 /usr/local/bin/gitea
+
+# ==================== 安装 SkillHub 依赖 ====================
+COPY requirements.txt /tmp/requirements.txt
+RUN pip3.11 install --no-cache-dir -r /tmp/requirements.txt
+
+# ==================== 复制应用代码 ====================
+WORKDIR /app
+
+# 复制 SkillHub 应用
+COPY *.py ./
+COPY api/ ./api/
+COPY apps/ ./apps/
+COPY core/ ./core/
+COPY db/ ./db/
+COPY services/ ./services/
+COPY utils/ ./utils/
+COPY templates/ ./templates/
+COPY static/ ./static/
+COPY scripts/ ./scripts/
+COPY skills.md ./
+COPY AGENTS.md ./
+COPY CLAUDE.md ./
+COPY README.md ./
+
+# 创建目录
+RUN mkdir -p /app/plugins /app/data/pending /app/logs /app/run
+
+# ==================== 配置 Supervisor ====================
+COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
+
+# ==================== 暴露端口 ====================
+# 28000: SkillHub, 3000: Gitea, 3306: MySQL, 22: SSH
+EXPOSE 28000 3000 3306 22
+
+# 启动 Supervisor
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
